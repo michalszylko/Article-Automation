@@ -140,9 +140,8 @@ const JobsTable = ({ jobs, onJobRetry, onViewContent }: JobsTableProps) => {
           <div>
             <CardTitle className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-primary" />
-              Content Jobs
+              Generate Content
             </CardTitle>
-            <CardDescription>View and manage your content generation jobs</CardDescription>
           </div>
           <Button
             onClick={handleDownloadCSV}
