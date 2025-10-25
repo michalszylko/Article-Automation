@@ -1,0 +1,67 @@
+---
+alwaysApply: true
+---
+## Kluczowe zasady:
+
+1. **Webhook Setup**:
+   - Użyj `responseMode: "responseNode"` w parametrach Webhook node
+   - NIE używaj domyślnego "When last node finishes"
+
+2. **Struktura workflow**:
+Webhook → Przygotowanie danych → Zapis do DB → Response Node → Reszta processingu
+
+3. **Response Node**:
+- Umieść "Respond to Webhook" node PO operacji która generuje dane do zwrócenia
+- Jeśli zwracasz dane z DB (np. Supabase z Prefer: return=representation), 
+  możesz zostawić Response node bez konfiguracji - automatycznie przekaże otrzymane dane
+- Response node MUSI być w głównym flow, nie w odgałęzieniu
+
+4. **Ważne szczegóły**:
+- Dane płyną sekwencyjnie przez node'y
+- Response node wykonuje się RAZ i natychmiast zwraca odpowiedź
+- Wszystkie node'y PO Response node wykonują się asynchronicznie w tle
+- Upewnij się, że dane potrzebne do odpowiedzi są dostępne PRZED Response node
+
+5. **Błędy do uniknięcia**:
+- NIE łącz node'ów równolegle gdy potrzebujesz danych z jednego w drugim
+- NIE umieszczaj Response node zbyt wcześnie - musi mieć dostęp do wszystkich danych
+- NIE próbuj konfigurować skomplikowanych responseBody jeśli dane już są w pipeline
+
+## Przykład działającego flow:
+1. Webhook przyjmuje request
+2. Code node przygotowuje dane i generuje ID
+3. HTTP Request zapisuje do DB i zwraca utworzony rekord
+4. Respond to Webhook automatycznie zwraca ten rekord jako response
+5. Kolejne node'y (crawling, processing) wykonują się w tle
+## Kluczowe zasady:
+
+1. **Webhook Setup**:
+   - Użyj `responseMode: "responseNode"` w parametrach Webhook node
+   - NIE używaj domyślnego "When last node finishes"
+
+2. **Struktura workflow**:
+Webhook → Przygotowanie danych → Zapis do DB → Response Node → Reszta processingu
+
+3. **Response Node**:
+- Umieść "Respond to Webhook" node PO operacji która generuje dane do zwrócenia
+- Jeśli zwracasz dane z DB (np. Supabase z Prefer: return=representation), 
+  możesz zostawić Response node bez konfiguracji - automatycznie przekaże otrzymane dane
+- Response node MUSI być w głównym flow, nie w odgałęzieniu
+
+4. **Ważne szczegóły**:
+- Dane płyną sekwencyjnie przez node'y
+- Response node wykonuje się RAZ i natychmiast zwraca odpowiedź
+- Wszystkie node'y PO Response node wykonują się asynchronicznie w tle
+- Upewnij się, że dane potrzebne do odpowiedzi są dostępne PRZED Response node
+
+5. **Błędy do uniknięcia**:
+- NIE łącz node'ów równolegle gdy potrzebujesz danych z jednego w drugim
+- NIE umieszczaj Response node zbyt wcześnie - musi mieć dostęp do wszystkich danych
+- NIE próbuj konfigurować skomplikowanych responseBody jeśli dane już są w pipeline
+
+## Przykład działającego flow:
+1. Webhook przyjmuje request
+2. Code node przygotowuje dane i generuje ID
+3. HTTP Request zapisuje do DB i zwraca utworzony rekord
+4. Respond to Webhook automatycznie zwraca ten rekord jako response
+5. Kolejne node'y (crawling, processing) wykonują się w tle

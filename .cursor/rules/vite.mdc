@@ -1,0 +1,1297 @@
+---
+description: Use this one, with anything related to the vite
+alwaysApply: false
+---
+# npm
+npm create vite@latest
+
+# yarn
+yarn create vite
+
+# pnpm
+pnpm create vite
+
+# bun
+bun create vite
+
+# deno
+deno init --npm vite
+
+​
+Z konkretnym szablonem
+# npm 7+ (wymagane podwójne --)
+npm create vite@latest my-vue-app -- --template vue
+npm create vite@latest my-react-app -- --template react
+npm create vite@latest my-react-ts-app -- --template react-ts
+
+# yarn
+yarn create vite my-vue-app --template vue
+
+# pnpm
+pnpm create vite my-vue-app --template vue
+
+# bun
+bun create vite my-vue-app --template vue
+
+​
+Alternatywne komendy (pnpm)
+pnpm dlx create-vite
+
+​
+Instalacja Vite CLI
+# npm
+npm install -D vite
+
+# yarn
+yarn add -D vite
+
+# pnpm
+pnpm add -D vite
+
+# bun
+bun add -D vite
+
+# deno
+deno add -D npm:vite
+
+​
+Podstawowe Komendy
+Development Server
+# Uruchomienie dev servera
+npx vite          # lub yarn vite, pnpm vite, bunx vite
+yarn vite
+pnpm vite
+bunx vite
+deno run -A npm:vite
+
+# Alternatywnie przez npm scripts
+npm run dev
+
+# Z konkretnym rootem
+vite [root]
+vite ./my-project
+
+​
+Build Production
+# Build dla production
+vite build [root]
+npm run build
+
+# Z konkretnym trybem
+vite build --mode staging
+NODE_ENV=development vite build --mode development
+
+​
+Preview Production Build
+# Podgląd production build lokalnie
+npm run preview
+vite preview
+
+​
+Struktura Plików
+package.json - Standardowe Scripts
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
+
+​
+index.html - Entry Point
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vite App</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+
+​
+Podstawowy main.js
+console.log('Hello Vite!')
+
+​
+Konfiguracja Vite
+vite.config.js - Podstawowa Konfiguracja
+JavaScript
+// Podstawowa konfiguracja
+export default {
+  // config options
+}
+
+// Z defineConfig (zalecane)
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  // config options
+})
+
+​
+TypeScript
+// Z satisfies (TypeScript)
+import type { UserConfig } from 'vite'
+
+export default {
+  // config options
+} satisfies UserConfig
+
+​
+Kondycjonalna Konfiguracja
+import { defineConfig } from 'vite'
+
+export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {
+  if (command === 'serve') {
+    return {
+      // dev specific config
+    }
+  } else {
+    // command === 'build'
+    return {
+      // build specific config
+    }
+  }
+})
+
+​
+Konfiguracja Portów
+export default defineConfig({
+  server: {
+    port: 3030,
+  },
+  preview: {
+    port: 8080,
+  },
+})
+
+​
+Proxy Configuration
+export default defineConfig({
+  server: {
+    proxy: {
+      // string shorthand: /foo -> http://localhost:4567/foo
+      '/foo': 'http://localhost:4567',
+
+      // z opcjami
+      '/api': {
+        target: 'http://jsonplaceholder.typicode.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+
+      // z RegExp
+      '^\/fallback\/.*': {
+        target: 'http://jsonplaceholder.typicode.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/fallback/, ''),
+      },
+
+      // WebSocket proxying
+      '/socket.io': {
+        target: 'ws://localhost:5174',
+        ws: true,
+        rewriteWsOrigin: true,
+      },
+    },
+  },
+})
+
+​
+Pluginy
+Podstawowa Konfiguracja Pluginów
+import vitePlugin from 'vite-plugin-feature'
+import rollupPlugin from 'rollup-plugin-feature'
+
+export default defineConfig({
+  plugins: [vitePlugin(), rollupPlugin()],
+})
+
+​
+Plugin dla Legacy Browser Support
+import legacy from '@vitejs/plugin-legacy'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    legacy({
+      targets: ['defaults', 'not IE 11'],
+    }),
+  ],
+})
+
+​
+Warunkowe Stosowanie Pluginów
+// Z prostym stringiem
+export default defineConfig({
+  plugins: [
+    {
+      ...somePlugin(),
+      apply: 'build' // tylko dla build
+    }
+  ]
+})
+
+// Z funkcją
+export default defineConfig({
+  plugins: [
+    {
+      ...somePlugin(),
+      apply(config, { command }) {
+        // apply only on build but not for SSR
+        return command === 'build' && !config.build.ssr
+      }
+    }
+  ]
+})
+
+​
+Environment Variables
+Definiowanie w .env
+# .env
+VITE_SOME_KEY=123
+VITE_APP_TITLE=My App
+DB_PASSWORD=foobar  # nie będzie dostępne w kliencie
+
+​
+Dostęp w kodzie
+console.log(import.meta.env.VITE_SOME_KEY) // "123"
+console.log(import.meta.env.DB_PASSWORD) // undefined
+console.log(import.meta.env.MODE) // 'development' lub 'production'
+console.log(import.meta.env.DEV) // boolean
+console.log(import.meta.env.PROD) // boolean
+console.log(import.meta.env.SSR) // boolean
+
+​
+TypeScript IntelliSense
+/// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_APP_TITLE: string
+  readonly VITE_SOME_KEY: string
+  // more env variables...
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
+
+​
+Pliki .env dla różnych trybów
+# .env.staging
+VITE_APP_TITLE=My App (staging)
+
+# .env.testing
+NODE_ENV=development
+
+​
+Ładowanie env w konfiguracji
+import { defineConfig, loadEnv } from 'vite'
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    define: {
+      __APP_ENV__: JSON.stringify(env.APP_ENV),
+    },
+  }
+})
+
+​
+Asset Handling
+Importowanie Assets
+// Jako URL
+import imgUrl from './img.png'
+document.getElementById('hero-img').src = imgUrl
+
+// Dynamiczne assets z new URL()
+const imgUrl = new URL('./img.png', import.meta.url).href
+
+// Dynamiczna funkcja dla assets
+function getImageUrl(name) {
+  return new URL(`./dir/${name}.png`, import.meta.url).href
+}
+
+​
+CSS Imports
+// Standardowy import CSS
+import './style.css'
+
+// Inline CSS (Vite 4+)
+import stuff from './global.css?inline'
+
+​
+Web Workers
+// Import Web Worker
+import Worker from './worker.js?worker'
+
+const worker = new Worker()
+
+​
+Glob Imports
+Lazy Loading
+// Lazy glob import
+const modules = import.meta.glob('./dir/*.js')
+// Zwraca:
+// {
+//   './dir/bar.js': () => import('./dir/bar.js'),
+//   './dir/foo.js': () => import('./dir/foo.js')
+// }
+
+​
+Eager Loading
+// Eager glob import
+const modules = import.meta.glob('./dir/*.js', { eager: true })
+// Ładuje wszystkie moduły natychmiast
+
+​
+Define Option
+Globalne Stałe
+export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify('v1.0.0'),
+    __API_URL__: 'window.__backend_api_url',
+  },
+})
+
+​
+Hot Module Replacement (HMR)
+Warunek HMR w kodzie
+if (import.meta.hot) {
+  // HMR code - zostanie usunięty w production
+}
+
+​
+Obsługa błędów preload
+window.addEventListener('vite:preloadError', (event) => {
+  window.location.reload() // np. odśwież stronę
+})
+
+​
+Backend Integration
+Konfiguracja dla Backend
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  server: {
+    cors: {
+      origin: 'http://my-backend.example.com'
+    }
+  },
+  build: {
+    manifest: true,
+    rollupOptions: {
+      input: '/path/to/main.js'
+    }
+  }
+})
+
+​
+HTML w Development
+<!-- if development -->
+<script type="module" src="http://localhost:5173/@vite/client"></script>
+<script type="module" src="http://localhost:5173/main.js"></script>
+
+​
+Manifest.json Example
+{
+  "views/foo.js": {
+    "file": "assets/foo-BRBmoGS9.js",
+    "name": "foo",
+    "src": "views/foo.js",
+    "isEntry": true,
+    "imports": ["_shared-B7PI925R.js"],
+    "css": ["assets/foo-5UjPuW-k.css"]
+  }
+}
+
+​
+Server-Side Rendering (SSR)
+HTML Template
+<div id="app"><!--ssr-outlet--></div>
+<script type="module" src="/src/entry-client.js"></script>
+
+​
+SSR Conditional Logic
+if (import.meta.env.SSR) {
+  // server only logic
+}
+
+​
+Express Middleware Setup
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import express from 'express'
+import { createServer as createViteServer } from 'vite'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+async function createServer() {
+  const app = express()
+
+  const vite = await createViteServer({
+    server: { middlewareMode: true },
+    appType: 'custom'
+  })
+
+  app.use(vite.middlewares)
+
+  app.use('*all', async (req, res) => {
+    try {
+      // 1. Read index.html
+      let template = fs.readFileSync(
+        path.resolve(__dirname, 'index.html'),
+        'utf-8',
+      )
+
+      // 2. Apply Vite HTML transforms
+      template = await vite.transformIndexHtml(req.originalUrl, template)
+
+      // 3. Load the server entry
+      const { render } = await vite.ssrLoadModule('/src/entry-server.js')
+
+      // 4. Render the app HTML
+      const appHtml = await render(req.originalUrl)
+
+      // 5. Inject the app-rendered HTML into the template
+      const html = template.replace(`<!--ssr-outlet-->`, appHtml)
+
+      // 6. Send the rendered HTML back
+      res.status(200).set({ 'Content-Type': 'text/html' }).end(html)
+    } catch (e) {
+      vite.ssrFixStacktrace(e)
+      next(e)
+    }
+  })
+
+  app.listen(5173)
+}
+
+createServer()
+
+​
+Build Configuration
+Library Mode
+{
+  "name": "my-lib",
+  "type": "module",
+  "files": ["dist"],
+  "main": "./dist/my-lib.umd.cjs",
+  "module": "./dist/my-lib.js",
+  "exports": {
+    ".": {
+      "import": "./dist/my-lib.js",
+      "require": "./dist/my-lib.umd.cjs"
+    }
+  }
+}
+
+​
+Multiple Entry Library
+{
+  "name": "my-lib",
+  "type": "module",
+  "files": ["dist"],
+  "main": "./dist/my-lib.cjs",
+  "module": "./dist/my-lib.js",
+  "exports": {
+    ".": {
+      "import": "./dist/my-lib.js",
+      "require": "./dist/my-lib.cjs"
+    },
+    "./secondary": {
+      "import": "./dist/secondary.js",
+      "require": "./dist/secondary.cjs"
+    }
+  }
+}
+
+​
+TypeScript Support
+Client Types
+/// <reference types="vite/client" />
+
+​
+W tsconfig.json
+{
+  "compilerOptions": {
+    "types": ["vite/client", "some-other-global-lib"]
+  }
+}
+
+​
+Type-Only Imports
+import type { T } from 'only/types'
+export type { T }
+
+​
+Programmatic API
+Programmatic Build
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { build } from 'vite'
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
+
+await build({
+  root: path.resolve(__dirname, './project'),
+  base: '/foo/',
+  build: {
+    rollupOptions: {
+      // ...
+    },
+  },
+})
+
+​
+ViteDevServer Interface
+interface ViteDevServer {
+  config: ResolvedConfig
+  middlewares: Connect.Server
+  httpServer: http.Server | null
+  watcher: FSWatcher
+  ws: WebSocketServer
+  pluginContainer: PluginContainer
+  moduleGraph: ModuleGraph
+  resolvedUrls: ResolvedServerUrls | null
+
+  transformRequest(url: string, options?: TransformOptions): Promise<TransformResult | null>
+  transformIndexHtml(url: string, html: string, originalUrl?: string): Promise<string>
+  ssrLoadModule(url: string, options?: { fixStacktrace?: boolean }): Promise<Record<string, any>>
+  ssrFixStacktrace(e: Error): void
+  reloadModule(module: ModuleNode): Promise<void>
+  listen(port?: number, isRestart?: boolean): Promise<ViteDevServer>
+  restart(forceOptimize?: boolean): Promise<void>
+  close(): Promise<void>
+  bindCLIShortcuts(options?: BindCLIShortcutsOptions<ViteDevServer>): void
+  waitForRequestsIdle: (ignoredId?: string) => Promise<void>
+}
+
+​
+Virtual Modules
+Plugin dla Virtual Module
+export default function myPlugin() {
+  const virtualModuleId = 'virtual:my-module'
+  const resolvedVirtualModuleId = '\0' + virtualModuleId
+
+  return {
+    name: 'my-plugin',
+    resolveId(id) {
+      if (id === virtualModuleId) {
+        return resolvedVirtualModuleId
+      }
+    },
+    load(id) {
+      if (id === resolvedVirtualModuleId) {
+        return `export const msg = "from virtual module"`
+      }
+    }
+  }
+}
+
+​
+CI/CD - GitLab Pages
+# .gitlab-ci.yml
+image: node:lts
+pages:
+  stage: deploy
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm
+    paths:
+      - node_modules/
+  script:
+    - npm install
+    - npm run build
+    - cp -a dist/. public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+​
+Troubleshooting
+HMR Issues - Case Sensitivity
+// ❌ Błędny casing
+import './Foo.js'
+
+// ✅ Poprawny casing
+import './foo.js'
+
+​
+Instalacja Dependencies
+# Podstawowa instalacja
+npm install  # lub pnpm install, yarn install
+
+# Development server
+npm run dev
+
+# Production build
+npm run build
+
+​
+Najlepsze Praktyki
+1. Struktura Projektu
+my-vite-app/
+├── index.html
+├── vite.config.js
+├── package.json
+├── src/
+│   ├── main.js
+│   ├── style.css
+│   └── components/
+└── public/
+    └── favicon.ico# npm
+npm create vite@latest
+
+# yarn
+yarn create vite
+
+# pnpm
+pnpm create vite
+
+# bun
+bun create vite
+
+# deno
+deno init --npm vite
+
+​
+Z konkretnym szablonem
+# npm 7+ (wymagane podwójne --)
+npm create vite@latest my-vue-app -- --template vue
+npm create vite@latest my-react-app -- --template react
+npm create vite@latest my-react-ts-app -- --template react-ts
+
+# yarn
+yarn create vite my-vue-app --template vue
+
+# pnpm
+pnpm create vite my-vue-app --template vue
+
+# bun
+bun create vite my-vue-app --template vue
+
+​
+Alternatywne komendy (pnpm)
+pnpm dlx create-vite
+
+​
+Instalacja Vite CLI
+# npm
+npm install -D vite
+
+# yarn
+yarn add -D vite
+
+# pnpm
+pnpm add -D vite
+
+# bun
+bun add -D vite
+
+# deno
+deno add -D npm:vite
+
+​
+Podstawowe Komendy
+Development Server
+# Uruchomienie dev servera
+npx vite          # lub yarn vite, pnpm vite, bunx vite
+yarn vite
+pnpm vite
+bunx vite
+deno run -A npm:vite
+
+# Alternatywnie przez npm scripts
+npm run dev
+
+# Z konkretnym rootem
+vite [root]
+vite ./my-project
+
+​
+Build Production
+# Build dla production
+vite build [root]
+npm run build
+
+# Z konkretnym trybem
+vite build --mode staging
+NODE_ENV=development vite build --mode development
+
+​
+Preview Production Build
+# Podgląd production build lokalnie
+npm run preview
+vite preview
+
+​
+Struktura Plików
+package.json - Standardowe Scripts
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
+
+​
+index.html - Entry Point
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Vite App</title>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
+
+​
+Podstawowy main.js
+console.log('Hello Vite!')
+
+​
+Konfiguracja Vite
+vite.config.js - Podstawowa Konfiguracja
+JavaScript
+// Podstawowa konfiguracja
+export default {
+  // config options
+}
+
+// Z defineConfig (zalecane)
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  // config options
+})
+
+​
+TypeScript
+// Z satisfies (TypeScript)
+import type { UserConfig } from 'vite'
+
+export default {
+  // config options
+} satisfies UserConfig
+
+​
+Kondycjonalna Konfiguracja
+import { defineConfig } from 'vite'
+
+export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {
+  if (command === 'serve') {
+    return {
+      // dev specific config
+    }
+  } else {
+    // command === 'build'
+    return {
+      // build specific config
+    }
+  }
+})
+
+​
+Konfiguracja Portów
+export default defineConfig({
+  server: {
+    port: 3030,
+  },
+  preview: {
+    port: 8080,
+  },
+})
+
+​
+Proxy Configuration
+export default defineConfig({
+  server: {
+    proxy: {
+      // string shorthand: /foo -> http://localhost:4567/foo
+      '/foo': 'http://localhost:4567',
+
+      // z opcjami
+      '/api': {
+        target: 'http://jsonplaceholder.typicode.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+
+      // z RegExp
+      '^\/fallback\/.*': {
+        target: 'http://jsonplaceholder.typicode.com',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/fallback/, ''),
+      },
+
+      // WebSocket proxying
+      '/socket.io': {
+        target: 'ws://localhost:5174',
+        ws: true,
+        rewriteWsOrigin: true,
+      },
+    },
+  },
+})
+
+​
+Pluginy
+Podstawowa Konfiguracja Pluginów
+import vitePlugin from 'vite-plugin-feature'
+import rollupPlugin from 'rollup-plugin-feature'
+
+export default defineConfig({
+  plugins: [vitePlugin(), rollupPlugin()],
+})
+
+​
+Plugin dla Legacy Browser Support
+import legacy from '@vitejs/plugin-legacy'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    legacy({
+      targets: ['defaults', 'not IE 11'],
+    }),
+  ],
+})
+
+​
+Warunkowe Stosowanie Pluginów
+// Z prostym stringiem
+export default defineConfig({
+  plugins: [
+    {
+      ...somePlugin(),
+      apply: 'build' // tylko dla build
+    }
+  ]
+})
+
+// Z funkcją
+export default defineConfig({
+  plugins: [
+    {
+      ...somePlugin(),
+      apply(config, { command }) {
+        // apply only on build but not for SSR
+        return command === 'build' && !config.build.ssr
+      }
+    }
+  ]
+})
+
+​
+Environment Variables
+Definiowanie w .env
+# .env
+VITE_SOME_KEY=123
+VITE_APP_TITLE=My App
+DB_PASSWORD=foobar  # nie będzie dostępne w kliencie
+
+​
+Dostęp w kodzie
+console.log(import.meta.env.VITE_SOME_KEY) // "123"
+console.log(import.meta.env.DB_PASSWORD) // undefined
+console.log(import.meta.env.MODE) // 'development' lub 'production'
+console.log(import.meta.env.DEV) // boolean
+console.log(import.meta.env.PROD) // boolean
+console.log(import.meta.env.SSR) // boolean
+
+​
+TypeScript IntelliSense
+/// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_APP_TITLE: string
+  readonly VITE_SOME_KEY: string
+  // more env variables...
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
+
+​
+Pliki .env dla różnych trybów
+# .env.staging
+VITE_APP_TITLE=My App (staging)
+
+# .env.testing
+NODE_ENV=development
+
+​
+Ładowanie env w konfiguracji
+import { defineConfig, loadEnv } from 'vite'
+
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    define: {
+      __APP_ENV__: JSON.stringify(env.APP_ENV),
+    },
+  }
+})
+
+​
+Asset Handling
+Importowanie Assets
+// Jako URL
+import imgUrl from './img.png'
+document.getElementById('hero-img').src = imgUrl
+
+// Dynamiczne assets z new URL()
+const imgUrl = new URL('./img.png', import.meta.url).href
+
+// Dynamiczna funkcja dla assets
+function getImageUrl(name) {
+  return new URL(`./dir/${name}.png`, import.meta.url).href
+}
+
+​
+CSS Imports
+// Standardowy import CSS
+import './style.css'
+
+// Inline CSS (Vite 4+)
+import stuff from './global.css?inline'
+
+​
+Web Workers
+// Import Web Worker
+import Worker from './worker.js?worker'
+
+const worker = new Worker()
+
+​
+Glob Imports
+Lazy Loading
+// Lazy glob import
+const modules = import.meta.glob('./dir/*.js')
+// Zwraca:
+// {
+//   './dir/bar.js': () => import('./dir/bar.js'),
+//   './dir/foo.js': () => import('./dir/foo.js')
+// }
+
+​
+Eager Loading
+// Eager glob import
+const modules = import.meta.glob('./dir/*.js', { eager: true })
+// Ładuje wszystkie moduły natychmiast
+
+​
+Define Option
+Globalne Stałe
+export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify('v1.0.0'),
+    __API_URL__: 'window.__backend_api_url',
+  },
+})
+
+​
+Hot Module Replacement (HMR)
+Warunek HMR w kodzie
+if (import.meta.hot) {
+  // HMR code - zostanie usunięty w production
+}
+
+​
+Obsługa błędów preload
+window.addEventListener('vite:preloadError', (event) => {
+  window.location.reload() // np. odśwież stronę
+})
+
+​
+Backend Integration
+Konfiguracja dla Backend
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  server: {
+    cors: {
+      origin: 'http://my-backend.example.com'
+    }
+  },
+  build: {
+    manifest: true,
+    rollupOptions: {
+      input: '/path/to/main.js'
+    }
+  }
+})
+
+​
+HTML w Development
+<!-- if development -->
+<script type="module" src="http://localhost:5173/@vite/client"></script>
+<script type="module" src="http://localhost:5173/main.js"></script>
+
+​
+Manifest.json Example
+{
+  "views/foo.js": {
+    "file": "assets/foo-BRBmoGS9.js",
+    "name": "foo",
+    "src": "views/foo.js",
+    "isEntry": true,
+    "imports": ["_shared-B7PI925R.js"],
+    "css": ["assets/foo-5UjPuW-k.css"]
+  }
+}
+
+​
+Server-Side Rendering (SSR)
+HTML Template
+<div id="app"><!--ssr-outlet--></div>
+<script type="module" src="/src/entry-client.js"></script>
+
+​
+SSR Conditional Logic
+if (import.meta.env.SSR) {
+  // server only logic
+}
+
+​
+Express Middleware Setup
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import express from 'express'
+import { createServer as createViteServer } from 'vite'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+async function createServer() {
+  const app = express()
+
+  const vite = await createViteServer({
+    server: { middlewareMode: true },
+    appType: 'custom'
+  })
+
+  app.use(vite.middlewares)
+
+  app.use('*all', async (req, res) => {
+    try {
+      // 1. Read index.html
+      let template = fs.readFileSync(
+        path.resolve(__dirname, 'index.html'),
+        'utf-8',
+      )
+
+      // 2. Apply Vite HTML transforms
+      template = await vite.transformIndexHtml(req.originalUrl, template)
+
+      // 3. Load the server entry
+      const { render } = await vite.ssrLoadModule('/src/entry-server.js')
+
+      // 4. Render the app HTML
+      const appHtml = await render(req.originalUrl)
+
+      // 5. Inject the app-rendered HTML into the template
+      const html = template.replace(`<!--ssr-outlet-->`, appHtml)
+
+      // 6. Send the rendered HTML back
+      res.status(200).set({ 'Content-Type': 'text/html' }).end(html)
+    } catch (e) {
+      vite.ssrFixStacktrace(e)
+      next(e)
+    }
+  })
+
+  app.listen(5173)
+}
+
+createServer()
+
+​
+Build Configuration
+Library Mode
+{
+  "name": "my-lib",
+  "type": "module",
+  "files": ["dist"],
+  "main": "./dist/my-lib.umd.cjs",
+  "module": "./dist/my-lib.js",
+  "exports": {
+    ".": {
+      "import": "./dist/my-lib.js",
+      "require": "./dist/my-lib.umd.cjs"
+    }
+  }
+}
+
+​
+Multiple Entry Library
+{
+  "name": "my-lib",
+  "type": "module",
+  "files": ["dist"],
+  "main": "./dist/my-lib.cjs",
+  "module": "./dist/my-lib.js",
+  "exports": {
+    ".": {
+      "import": "./dist/my-lib.js",
+      "require": "./dist/my-lib.cjs"
+    },
+    "./secondary": {
+      "import": "./dist/secondary.js",
+      "require": "./dist/secondary.cjs"
+    }
+  }
+}
+
+​
+TypeScript Support
+Client Types
+/// <reference types="vite/client" />
+
+​
+W tsconfig.json
+{
+  "compilerOptions": {
+    "types": ["vite/client", "some-other-global-lib"]
+  }
+}
+
+​
+Type-Only Imports
+import type { T } from 'only/types'
+export type { T }
+
+​
+Programmatic API
+Programmatic Build
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { build } from 'vite'
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url))
+
+await build({
+  root: path.resolve(__dirname, './project'),
+  base: '/foo/',
+  build: {
+    rollupOptions: {
+      // ...
+    },
+  },
+})
+
+​
+ViteDevServer Interface
+interface ViteDevServer {
+  config: ResolvedConfig
+  middlewares: Connect.Server
+  httpServer: http.Server | null
+  watcher: FSWatcher
+  ws: WebSocketServer
+  pluginContainer: PluginContainer
+  moduleGraph: ModuleGraph
+  resolvedUrls: ResolvedServerUrls | null
+
+  transformRequest(url: string, options?: TransformOptions): Promise<TransformResult | null>
+  transformIndexHtml(url: string, html: string, originalUrl?: string): Promise<string>
+  ssrLoadModule(url: string, options?: { fixStacktrace?: boolean }): Promise<Record<string, any>>
+  ssrFixStacktrace(e: Error): void
+  reloadModule(module: ModuleNode): Promise<void>
+  listen(port?: number, isRestart?: boolean): Promise<ViteDevServer>
+  restart(forceOptimize?: boolean): Promise<void>
+  close(): Promise<void>
+  bindCLIShortcuts(options?: BindCLIShortcutsOptions<ViteDevServer>): void
+  waitForRequestsIdle: (ignoredId?: string) => Promise<void>
+}
+
+​
+Virtual Modules
+Plugin dla Virtual Module
+export default function myPlugin() {
+  const virtualModuleId = 'virtual:my-module'
+  const resolvedVirtualModuleId = '\0' + virtualModuleId
+
+  return {
+    name: 'my-plugin',
+    resolveId(id) {
+      if (id === virtualModuleId) {
+        return resolvedVirtualModuleId
+      }
+    },
+    load(id) {
+      if (id === resolvedVirtualModuleId) {
+        return `export const msg = "from virtual module"`
+      }
+    }
+  }
+}
+
+​
+CI/CD - GitLab Pages
+# .gitlab-ci.yml
+image: node:lts
+pages:
+  stage: deploy
+  cache:
+    key:
+      files:
+        - package-lock.json
+      prefix: npm
+    paths:
+      - node_modules/
+  script:
+    - npm install
+    - npm run build
+    - cp -a dist/. public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+​
+Troubleshooting
+HMR Issues - Case Sensitivity
+// ❌ Błędny casing
+import './Foo.js'
+
+// ✅ Poprawny casing
+import './foo.js'
+
+​
+Instalacja Dependencies
+# Podstawowa instalacja
+npm install  # lub pnpm install, yarn install
+
+# Development server
+npm run dev
+
+# Production build
+npm run build
+
+​
+Najlepsze Praktyki
+1. Struktura Projektu
+my-vite-app/
+├── index.html
+├── vite.config.js
+├── package.json
+├── src/
+│   ├── main.js
+│   ├── style.css
+│   └── components/
+└── public/
+    └── favicon.ico

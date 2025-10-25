@@ -1,0 +1,124 @@
+---
+alwaysApply: true
+---
+authentication:
+- ZAWSZE weryfikuj tokeny przed użyciem - nigdy nie ufaj inputowi użytkownika
+- NIGDY nie wysyłaj tokenów w URL/query params - używaj Authorization headers
+- NIGDY nie loguj pełnych tokenów - maksymalnie pierwsze/ostatnie 4 znaki
+- Używaj krótkich czasów wygaśnięcia tokenów (30 min dla access, 7 dni dla refresh)
+- Implementuj token rotation i refresh token flow
+- Hashuj hasła używając bcrypt/argon2 z odpowiednim salt
+
+database_security:
+- ZAWSZE używaj Row Level Security (RLS) w Supabase/PostgreSQL
+- NIGDY nie używaj service/admin keys w kodzie klienckim
+- ZAWSZE używaj parametryzowanych zapytań - nigdy string concatenation
+- Szyfruj wrażliwe dane przed zapisem do bazy (PII, tokeny, klucze API)
+- Regularnie rotuj klucze dostępowe do bazy danych
+- Ogranicz uprawnienia użytkowników bazy do minimum (principle of least privilege)
+
+input_validation:
+- ZAWSZE waliduj i sanityzuj wszystkie inputy użytkownika
+- Sprawdzaj typy danych, długość, format, dozwolone znaki
+- Odrzucaj podejrzane wzorce (Path Traversal: ../, SQL: '; DROP TABLE)
+- Używaj whitelist zamiast blacklist dla dozwolonych wartości
+- Escapuj specjalne znaki przed wyświetleniem (XSS prevention)
+- Waliduj zarówno po stronie klienta jak i serwera
+
+api_security:
+- Implementuj rate limiting na poziomie użytkownika i IP
+- Używaj CORS z konkretnymi originami - nigdy wildcard (*)
+- ZAWSZE używaj HTTPS - nigdy plain HTTP w produkcji
+- Dodaj security headers (CSP, X-Frame-Options, X-Content-Type-Options)
+- Implementuj request signing dla krytycznych operacji
+- Monitoruj i loguj podejrzane aktywności
+
+error_handling:
+- NIGDY nie zwracaj stack traces użytkownikom
+- Używaj generycznych komunikatów błędów dla użytkowników
+- Loguj szczegóły błędów tylko po stronie serwera
+- Nie ujawniaj struktury bazy danych w błędach
+- Nie pokazuj wersji frameworków/bibliotek w błędach
+
+sensitive_data:
+- NIGDY nie commituj sekretów do repozytorium
+- Używaj zmiennych środowiskowych dla konfiguracji
+- Szyfruj dane w spoczynku (encryption at rest)
+- Szyfruj dane w transmisji (encryption in transit)
+- Implementuj data masking dla logów i debugowania
+- Regularnie skanuj kod pod kątem wycieków sekretów
+
+code_patterns:
+# Autentykacja
+- |
+// ✅ DOBRZE - token w header
+headers: { 'Authorization': `Bearer ${token}` }
+
+```
+  // ❌ ŹLE - token w URL
+  fetch(`/api/endpoint?token=${token}`)
+
+# Walidacja
+- |
+  // ✅ DOBRZE - właściwa walidacja
+  const emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+  if (!emailRegex.test(email)) throw new Error('Invalid email');
+
+  // ❌ ŹLE - brak walidacji
+  const email = req.body.email; // używane bez sprawdzenia
+
+# Logowanie
+- |
+  // ✅ DOBRZE - bez wrażliwych danych
+  logger.info(`User ${userId} logged in`);
+
+  // ❌ ŹLE - logowanie tokenów
+  logger.info(`Token: ${accessToken}`);
+
+# Błędy
+- |
+  // ✅ DOBRZE - generyczny błąd
+  res.status(500).json({ error: 'Internal server error' });
+
+  // ❌ ŹLE - szczegóły implementacji
+  res.status(500).json({ error: err.stack });
+
+# Zapytania DB
+- |
+  // ✅ DOBRZE - parametryzowane
+  db.query('SELECT * FROM users WHERE id = $1', [userId]);
+
+  // ❌ ŹLE - konkatenacja
+  db.query(`SELECT * FROM users WHERE id = ${userId}`);
+
+```
+
+supabase_specific:
+- ZAWSZE włączaj RLS na wszystkich tabelach
+- Używaj auth.uid() w politykach RLS
+- Preferuj anon key nad service key w aplikacji
+- Implementuj polityki dla SELECT, INSERT, UPDATE, DELETE osobno
+- Testuj polityki RLS przed deploymentem
+- Używaj Supabase Edge Functions dla wrażliwych operacji
+
+deployment_security:
+- Skanuj dependencies pod kątem vulnerabilities (npm audit)
+- Używaj najnowszych wersji bibliotek z patchami bezpieczeństwa
+- Implementuj CSP (Content Security Policy) headers
+- Używaj HSTS dla wymuszenia HTTPS
+- Regularnie przeprowadzaj pentesty
+- Monitoruj logi pod kątem anomalii
+
+monitoring:
+- Loguj wszystkie nieudane próby logowania
+- Monitoruj nietypowe wzorce dostępu
+- Alertuj przy podejrzanych aktywnościach
+- Regularnie przeglądaj logi bezpieczeństwa
+- Implementuj audit trail dla krytycznych operacji
+
+compliance:
+- Przestrzegaj GDPR/RODO dla danych osobowych
+- Implementuj right to be forgotten
+- Szyfruj dane PII (Personally Identifiable Information)
+- Dokumentuj przepływ danych osobowych
+- Regularnie audytuj zgodność z przepisami
